@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One-sided efforts</title>
+<meta name="claude:search" content="A password-locked letter page with falling rain and lightning. A visitor types the password, storm clouds part, and the letter appears.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#16232e;--deep:#0d151d;--ink:#e4edf2;--mist:#93a9b8;--lamp:#f2c879}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(var(--sky),var(--deep)) fixed;color:var(--ink);font:1.05rem/1.75 Lora,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{max-width:34rem;margin:auto;padding:4rem 1.5rem;transition:filter 1.2s}
+body.locked{overflow:hidden}
+body.locked main{filter:blur(12px);user-select:none}
+h1,h2{font-family:Caveat,cursive;color:var(--lamp);line-height:1.1}
+h1{font-size:3.4rem;margin:0 0 1.5rem}
+h2{font-size:2.2rem;margin:3rem 0 .5rem}
+li{margin-bottom:.6rem}
+#gate{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:1.5rem;background:#0d151d55}
+#gate[hidden]{display:none}
+form{width:100%;max-width:19rem;text-align:center}
+label{display:block;font:2rem Caveat,cursive;margin-bottom:.8rem}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:.6rem 1rem;border-radius:2rem;margin-bottom:.7rem}
+input{background:#0d151dcc;color:var(--ink);border:1px solid var(--mist);text-align:center}
+button{background:var(--lamp);color:var(--deep);border:0;cursor:pointer}
+#couple{position:fixed;left:0;right:0;margin:auto;bottom:14%;width:min(60%,14rem);fill:#000;pointer-events:none;filter:drop-shadow(0 0 10px #8fbfe9aa)}
+#sky{position:fixed;left:0;top:0;width:200%;height:48%;background-repeat:repeat-x;background-size:50% 100%;pointer-events:none;animation:drift 70s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+#inner{position:fixed;left:0;right:0;top:0;height:48%;pointer-events:none;opacity:0;background:radial-gradient(ellipse 30% 40% at 25% 25%,#a9cfff,transparent),radial-gradient(ellipse 25% 35% at 75% 40%,#a9cfff,transparent);mix-blend-mode:screen;animation:rumble 7s infinite}
+@keyframes rumble{0%,60%,68%,100%{opacity:0}62%{opacity:.45}64%{opacity:.1}65%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#sky,#inner{animation:none}}
+#wall{position:fixed;left:0;right:0;bottom:0;height:14%;pointer-events:none;background:linear-gradient(#000 16px,#1d2c39 16px 18px,transparent 18px),repeating-linear-gradient(90deg,transparent 0 58px,#14202a 58px 60px),repeating-linear-gradient(#000 0 24px,#14202a 24px 26px);border-top:2px solid #4d6f8a}
+body.locked #couple,body.locked #wall{filter:blur(8px)}
+main{position:relative;text-shadow:0 1px 6px #000}
+#msg{color:var(--lamp);min-height:1.75em;margin:0}
+#flash{position:fixed;inset:0;z-index:5;background:#dcecff;opacity:0;pointer-events:none}
+#flash.on{animation:bolt 1.4s ease-out}
+@keyframes bolt{8%{opacity:.75}18%{opacity:0}45%{opacity:.5}100%{opacity:0}}
+.door{position:fixed;top:0;bottom:0;width:calc(50% + 70px);z-index:1;background-size:100% 100%;display:none;pointer-events:none}
+.door.l{left:0}.door.r{right:0}
+h1,h2{text-shadow:0 0 8px #f2c879aa,0 0 28px #f2c87966}
+button{box-shadow:0 0 24px #f2c87999}
+.open .door{display:block;animation:part 3s .9s cubic-bezier(.65,0,.35,1) forwards}
+.open .door.r{animation-name:partR}
+.shake main,.shake #rain{animation:shake .7s ease-out}
+@keyframes shake{15%{translate:-7px 3px}30%{translate:6px -3px}45%{translate:-4px 2px}60%{translate:3px -1px}80%{translate:-1px 0}}
+@media (prefers-reduced-motion:reduce){.shake main,.shake #rain{animation:none}}
+@keyframes part{to{transform:translateX(-101%)}}
+@keyframes partR{to{transform:translateX(101%)}}
+.open main>h1{animation:rise 1s both}
+main p span{display:inline-block;transition:opacity .9s,translate .9s,text-shadow 1.6s;text-shadow:0 0 0 transparent}
+main p.off span{opacity:0;translate:0 16px;text-shadow:0 0 14px #9fd0ff}
+.open main>:nth-child(1){animation-delay:1.4s}
+.open main>:nth-child(2){animation-delay:1.8s}
+.open main>:nth-child(n+3){animation-delay:2.3s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){#flash,.door{display:none!important}.open main>*{animation:none}}
+</style>
+</head>
+<body class="locked">
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="flash"></div>
+<div id="sky"></div><div id="inner"></div>
+<svg id="couple" viewBox="0 0 220 200" aria-hidden="true">
+<path d="M82 62L80 22L102 42Q110 40 118 42L140 22L138 62Q144 84 128 96C146 112 160 140 160 168Q160 190 146 200H76Q60 190 60 168C60 140 74 112 92 96Q76 84 82 62Z"/>
+<path d="M140 190C166 200 196 196 204 176C210 160 196 152 190 162C186 172 172 182 150 176Z"/>
+</svg>
+<div id="wall"></div><div class="door l"></div><div class="door r"></div>
+<main id="content" inert>
+<h1>Always Her</h1>
+<p>Oh hello,agar tumhein password pata lag hi Gaya Hai welcome then.ye bohot Lamba hoga to agar parhna ho to kahin akele main parhna.So Han WO Larki,WO aik aisi Larki Hai jiski tarah koi aur to bilkul Nahi ho sakta,WO aik aisi Larki Thi Jo ke itni strong aur itni brave Thi ke chizon ke sath sath usne aap KO Dekhna Shuru Kiya usne dusron KO chorna Shuru kardiya because she don't want to get hurt anymore.</p>
+<p>mujhe Abhi bhi yaad Hai it was a coincidence Ke hum mille main aik software test kar raha Tha jiske andar for playing games you get reward aur main Karta bhi Nahi Tha kuch Sara din so Maine chalaya WO software.tab main Roblox khelta Tha aur usmain Roblox ka option Tha but only brookhaven Jo compatible Thi Maine Kaha Chalo new game try karte hein Maine 2 din WO game khelti and I started to enjoy it</p>
+<p>aur phir 3 ya 4 din mujhe chat main koi jaani pehcani language dikhai Urdu Maine Kaha woah Pakistani bhi hein Yahan? So I decided to go and meet them aur tab I saw her in her house sitting with her friendsaone jaake hi hello Kiya phir humne maybe 2 hours straight game kheli WO itni masoom Aur like achi Thi Maine usko friend request bhejdo tab usne accept Nahi Ki but baad main Han Karli</p>
+<p>then we started to play together humne 1 week tak sath Khel then I took the risk to ask her for her insta,mujhe pata Tha this can be the end or she will give me but Han Maine risk Liya aur usne de bhi diya.i was so freaking happy.maine usko insta par req bhej kar hi msg Kiya btw WO uska 2nd acc Tha just Fatima wala so I didn't knew back then tab se WO like Meri zindagi ka aik hissa ban gayi everyday usse baat Kiye bagair Dil Nahi lagta Tha.we started to get comfortable with each other</p>
+<p>we started to talk everyday.aur mujhe pata bhi Nahi chala when I got attached to her.ab usse baat Karna aik sakoon ban Gaya Tha agar baat na Hoti to din acha hi Nahi guzarta Tha and eventually I started to like her but you know everything can't go correct everytime phir hui hamari pehli larai it was with her best friend Amna she maded a fake ACC to test me and msged me from that account that she started talking to me.</p>
+<p>Before you get everything wrong.in my past I got many betrayels and the biggest one was a girl she was my like student whom I thought trading yh I started to rely on my own not bothering others but she betrayed me so you know hen someone showed me little kindness I will get trapped.the boy who was traumatized with betrayels and lessons will behave like this.and so then I started talking to her on her fake ACC she said 3 days after I like you I said nah I need to think Bec I didn't know if I loved Fatima or not fully it was the beginning.thats when I got trapped and for the first time I got blocked when I saw Instagram user for the first time of my life I cried for someone like literally I was so cold and stone hearted I never cared to ask someone anything in school I was the quite kid.and then I realised she was the one I want.so I begged for first time and I made a rule that day only her and her.</p>
+</main>
+<div id="gate">
+<form id="f">
+<label for="pw">Enter the password</label>
+<input id="pw" type="password" autocomplete="off" autocapitalize="off">
+<button>Open</button>
+<p id="msg" role="alert"></p>
+</form>
+</div>
+<script>
+document.getElementById('f').onsubmit=e=>{
+  e.preventDefault();
+  const pw=document.getElementById('pw');
+  if(pw.value.trim().toLowerCase()==='6august'){
+    document.getElementById('gate').hidden=true;
+    document.body.classList.remove('locked');
+    document.getElementById('content').inert=false;
+    document.body.classList.add('open');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const ps=document.querySelectorAll('main p');
+      ps.forEach(p=>{
+        p.innerHTML=p.textContent.split(' ').map(w=>'<span>'+w.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join(' ');
+        p.classList.add('off');
+      });
+      const io=new IntersectionObserver(es=>es.forEach(en=>{
+        let line=-1,top=null;
+        for(const s of en.target.children){
+          if(s.offsetTop!==top){top=s.offsetTop;line++}
+          s.style.transitionDelay=en.isIntersecting?line*.3+'s':'0s';
+        }
+        en.target.classList.toggle('off',!en.isIntersecting);
+      }),{threshold:.08});
+      setTimeout(()=>ps.forEach(p=>io.observe(p)),2200);
+    }
+    storm();
+    setInterval(storm,14000);
+  }else{
+    document.getElementById('msg').textContent='That’s not the password. Try again.';
+    pw.value='';
+  }
+};
+let audio;
+function storm(){
+  strike();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    navigator.vibrate?.([120,60,250]);
+    document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
+  }
+  const f=document.getElementById('flash');
+  f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  try{
+    if(!audio){
+      audio=new (window.AudioContext||window.webkitAudioContext)();
+      play(2,900,.12,true);
+    }
+    play(4,220,.9,false);
+  }catch(e){}
+}
+function play(secs,freq,vol,loop){
+  const n=audio.sampleRate*secs,b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const s=audio.createBufferSource(),q=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime;
+  s.buffer=b;s.loop=loop;q.type='lowpass';q.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);
+  if(!loop){g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+secs)}
+  s.connect(q).connect(g).connect(audio.destination);s.start();
+}
+const c=document.getElementById('rain'),x=c.getContext('2d');
+let drops=[];
+function size(){
+  const W=innerWidth,H=innerHeight,dpr=1;
+  c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+  drops=Array.from({length:Math.min(110,W/5)},()=>({x:Math.random()*W,y:Math.random()*H,l:8+Math.random()*18,s:6+Math.random()*9}));
+  clouds('.door.l',false,dpr);clouds('.door.r',true,dpr);
+}
+function clouds(sel,flip,dpr){
+  const w=innerWidth/2+70,h=innerHeight,t=document.createElement('canvas');
+  t.width=w*dpr;t.height=h*dpr;
+  const q=t.getContext('2d');q.scale(dpr,dpr);
+  if(flip){q.translate(w,0);q.scale(-1,1)}
+  const puff=(px,py,r,col)=>{
+    const g=q.createRadialGradient(px,py-r*.3,0,px,py,r);
+    g.addColorStop(0,'rgba('+col+',1)');g.addColorStop(.6,'rgba('+col+',.85)');g.addColorStop(1,'rgba('+col+',0)');
+    q.fillStyle=g;q.beginPath();q.arc(px,py,r,0,7);q.fill();
+  };
+  q.fillStyle='#0d151d';q.fillRect(0,0,w-70,h);
+  for(let y=-20;y<h+40;y+=26){
+    puff(w-75+Math.random()*20,y,45+Math.random()*22,'28,42,58');
+    puff(w-48+Math.random()*18,y+10,22+Math.random()*20,'75,100,128');
+    puff(w-32+Math.random()*10,y+Math.random()*26,9+Math.random()*13,'165,195,225');
+  }
+  document.querySelector(sel).style.backgroundImage='url('+t.toDataURL()+')';
+}
+function draw(){
+  x.clearRect(0,0,innerWidth,innerHeight);
+  const W=innerWidth,H=innerHeight,floor=H*.8,now=performance.now(),k=Math.min(3,(now-(draw.last||now-16.7))/16.7);
+  draw.last=now;
+  if(glow>.02){
+    x.save();x.globalAlpha=glow;x.globalCompositeOperation='lighter';
+    for(const [hx,hy] of bolt[0].filter((p,i)=>i%6==0)){
+      const g=x.createRadialGradient(hx,hy,0,hx,hy,110);
+      g.addColorStop(0,'rgba(110,165,255,.22)');g.addColorStop(1,'rgba(110,165,255,0)');
+      x.fillStyle=g;x.fillRect(hx-110,hy-110,220,220);
+    }
+    x.shadowColor='#8fc4ff';x.strokeStyle='#eef7ff';
+    for(const [blur,w] of [[14,4],[0,1.5]]){
+      x.shadowBlur=blur;x.lineWidth=w;
+      for(const p of bolt){x.beginPath();p.forEach(q=>x.lineTo(q[0],q[1]));x.stroke()}
+    }
+    x.restore();glow*=Math.pow(.95,k);
+  }
+  x.lineWidth=1;
+  x.strokeStyle='rgba(174,204,224,.35)';x.beginPath();
+  for(const d of drops){
+    x.moveTo(d.x,d.y);x.lineTo(d.x-d.l*.15,d.y+d.l);
+    d.y+=d.s*k;d.x-=d.s*.15*k;
+    if(d.y>innerHeight){d.y=-d.l;d.x=Math.random()*(innerWidth*1.15)}
+  }
+  x.stroke();
+  for(let y=0;y<H-floor;y+=8){
+    x.globalAlpha=.45*(1-y/(H-floor));
+    const s=c.width/W;x.drawImage(c,0,Math.max(0,floor*(1-y/(H-floor))-6)*s,c.width,6*s,Math.sin(y*.3+now*.004)*(2+y*.05),floor+y,W,8);
+  }
+  x.globalAlpha=1;
+  x.strokeStyle='rgba(180,215,240,.4)';
+  for(let i=0;i<12;i++){
+    const t=(now*.001+i*.37)%1;
+    x.globalAlpha=1-t;x.beginPath();
+    x.ellipse((i*137)%W,floor+10+(i*53)%(H-floor),2+t*18,1+t*5,0,0,7);x.stroke();
+  }
+  x.globalAlpha=1;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw);
+}
+(function(){
+  const t=document.createElement('canvas');t.width=600;t.height=300;
+  const q=t.getContext('2d');
+  for(let i=0;i<170;i++){
+    const px=Math.random()*600,py=Math.random()*190,r=25+Math.random()*45;
+    for(const dx of [-600,0,600]){
+      const g=q.createRadialGradient(px+dx,py+r*.35,0,px+dx,py,r);
+      g.addColorStop(0,i%4?'rgba(2,4,7,.85)':'rgba(30,42,56,.7)');g.addColorStop(1,'rgba(2,4,7,0)');
+      q.fillStyle=g;q.fillRect(px+dx-r,py-r,2*r,2*r);
+    }
+  }
+  document.getElementById('sky').style.backgroundImage='url('+t.toDataURL()+')';
+})();
+var bolt=[],glow=0;
+function strike(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let px=innerWidth/2,py=0;
+  const main=[[px,py]];bolt=[main];
+  while(py<innerHeight*.8){
+    py=Math.min(innerHeight*.8,py+18+Math.random()*30);px+=Math.random()*50-25;
+    main.push([px,py]);
+    if(Math.random()<.2){
+      let bx=px,by=py;const b=[[bx,by]],dir=Math.random()<.5?-1:1;
+      for(let i=0;i<5;i++){bx+=dir*(10+Math.random()*20);by+=10+Math.random()*22;b.push([bx,by])}
+      bolt.push(b);
+    }
+  }
+  glow=1;
+}
+addEventListener('resize',size);size();draw();
+</script>
+</body>
+</html>
